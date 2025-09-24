@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Eco-Quest: Learn & Play for a Greener Future</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1e14; --panel:#10281b; --accent:#28c76f; --accent-2:#a2f5c9;
+      --text:#eafff1; --muted:#b7e5cf; --danger:#ff6b6b; --warn:#ffd166;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto; color:var(--text); background:linear-gradient(180deg,#07140d, #0b1e14)}
+    .app-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(16,40,27,.8);backdrop-filter:blur(8px);position:sticky;top:0;z-index:3;border-bottom:1px solid rgba(255,255,255,.06)}
+    .logo{margin:0;font-weight:800;letter-spacing:.5px}
+    .scoreboard{display:flex;gap:16px;align-items:center}
+    .progress{width:180px;height:10px;background:#0e2016;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+    .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#34e89e)}
+    main{max-width:1100px;margin:0 auto;padding:20px}
+    .screen{display:none;animation:fade .25s ease}
+    .screen.visible{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    .landing-inner{display:grid;place-items:center;min-height:60vh;text-align:center}
+    .subtitle{color:var(--muted);margin-top:4px}
+    .btn{background:var(--accent);color:#01250f;border:none;padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer}
+    .btn.primary{padding:14px 22px;font-size:1.05rem;border-radius:14px}
+    .btn.small{padding:6px 10px;font-size:.85rem}
+    .btn:disabled,.locked{opacity:.55;cursor:not-allowed}
+
+    .video-wrapper{background:var(--panel);border:1px solid rgba(255,255,255,.06);padding:16px;border-radius:16px}
+    .story-video{width:100%;border-radius:12px;background:#000}
+    .video-controls{display:flex;gap:8px;margin-top:8px}
+    .video-note{font-size:.9rem;color:var(--muted)}
+
+    .level-progress{display:flex;gap:12px;align-items:center;margin:8px 0 16px}
+    .level-progress-track{flex:1;height:10px;background:#0e2016;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+    .level-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#28c76f,#a2f5c9)}
+    .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:12px 0}
+    .level-btn{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:14px;background:var(--panel);border:1px solid rgba(255,255,255,.08)}
+    .level-btn.locked{filter:grayscale(1)}
+    .level-screen .level-header{display:flex;justify-content:space-between;align-items:center}
+
+    .trash-sorter{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+    .items{display:flex;flex-wrap:wrap;gap:8px;min-height:90px;padding:8px;background:var(--panel);border:1px dashed rgba(255,255,255,.18);border-radius:12px}
+    .draggable{padding:8px 12px;background:#163626;border:1px solid rgba(255,255,255,.08);border-radius:10px;cursor:grab}
+    .bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .bin{padding:18px;border-radius:12px;background:#12281d;border:2px dashed rgba(255,255,255,.18);text-align:center;min-height:90px}
+    .bin.accept{border-color:var(--accent)}
+
+    .tree-field{height:360px;background:#0f2319;border-radius:16px;border:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}
+    .tree{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 2px #1c3f2b inset}
+
+    .quiz-card{background:var(--panel);border:1px solid rgba(255,255,255,.06);padding:14px;border-radius:14px;margin:10px 0}
+
+    .room{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;background:#0f2319;border-radius:16px;border:1px solid rgba(255,255,255,.06);padding:10px;min-height:160px}
+    .device{background:#12281d;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
+    .device.on{box-shadow:0 0 10px 0 #ffe06e inset; background:#2b2a10}
+    .timer{margin-top:8px}
+
+    .wildlife{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .animals{display:flex;flex-wrap:wrap;gap:8px;background:var(--panel);border:1px dashed rgba(255,255,255,.18);padding:8px;border-radius:12px;min-height:90px}
+    .animal{padding:8px 12px;background:#163626;border:1px solid rgba(255,255,255,.08);border-radius:10px;cursor:grab}
+    .habitats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .habitat{padding:18px;border-radius:12px;background:#12281d;border:2px dashed rgba(255,255,255,.18);min-height:90px;text-align:center}
+    .habitat.accept{border-color:var(--accent)}
+
+    .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:8px}
+    .badge{background:#10281b;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;text-align:center}
+
+    .eco-fact{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#10281b;border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s}
+    .eco-fact.show{opacity:1}
+
+    /* --- SVG Map styles --- */
+    .map-panel{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:12px}
+    svg#india { width:100%; height:auto; display:block; }
+    .state { fill:#13422d; stroke:#78ddb1; stroke-width:1; cursor:not-allowed; opacity:.6; transition:transform .15s ease, opacity .15s ease, fill .15s ease}
+    .state:hover { opacity:.85 }
+    .state.locked { filter:grayscale(0.4) brightness(0.9) }
+    .state.unlocked { fill:#1c5b3f; cursor:pointer; opacity:1; }
+    .state.unlocked:hover { transform:scale(1.02); fill:#20724e }
+    .state-label { font: 12px Poppins, sans-serif; fill: #bfead3; user-select:none; pointer-events:none; }
+
+    @media (max-width:720px){
+      .trash-sorter{grid-template-columns:1fr}
+      .wildlife{grid-template-columns:1fr}
+      .state-label{font-size:10px}
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="logo">Eco-Quest</h1>
+    <div class="scoreboard">
+      <div class="eco-points">Eco Points: <span id="ecoPoints">0</span></div>
+      <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+    </div>
+  </header>
+
+  <main id="appRoot">
+    <!-- Landing -->
+    <section id="landing" class="screen visible">
+      <div class="landing-inner">
+        <h2>Eco-Quest: Learn &amp; Play for a Greener Future</h2>
+        <p class="subtitle">Discover, play, and protect our planet!</p>
+        <button id="startGameBtn" class="btn primary">Start Game</button>
+      </div>
+    </section>
+
+    <!-- Intro Story (Skippable Video) -->
+    <section id="intro" class="screen">
+      <div class="video-wrapper">
+        <video id="introVideo" class="story-video" autoplay muted playsinline preload="auto">
+          <!-- Replace with your file in Replit -->
+          <source src="assets/intro.mp4" type="video/mp4"/>
+          Your browser does not support the video tag.
+        </video>
+        <div class="video-controls">
+          <button id="skipIntroBtn" class="btn">Skip</button>
+          <button id="playIntroBtn" class="btn">Play</button>
+          <button id="muteIntroBtn" class="btn">Unmute</button>
+        </div>
+        <p class="video-note">Upload your story video to <code>assets/intro.mp4</code> or change the <code>src</code>.</p>
+      </div>
+    </section>
+
+    <!-- India Map (SVG) -->
+    <section id="indiaMap" class="screen">
+      <h2>Select a State</h2>
+      <p class="subtitle">Only Telangana is unlocked in this prototype. Others are locked.</p>
+      <div class="map-panel">
+        <!-- NOTE: This is a lightweight schematic SVG (not cadastral-accurate) suitable for a prototype demo. -->
+        <svg id="india" viewBox="0 0 420 460" role="img" aria-labelledby="indiaTitle indiaDesc">
+          <title id="indiaTitle">Map of India (prototype)</title>
+          <desc id="indiaDesc">Clickable states with Telangana unlocked; other states are locked.</desc>
+
+          <!-- Group North -->
+          <g aria-label="North & West">
+            <path id="Rajasthan" class="state locked" d="M50,120 h80 v70 h-80 z" />
+            <text x="70" y="160" class="state-label">Rajasthan</text>
+
+            <path id="Gujarat" class="state locked" d="M40,210 h70 v60 h-70 z" />
+            <text x="55" y="245" class="state-label">Gujarat</text>
+
+            <path id="Maharashtra" class="state locked" d="M120,220 h120 v70 h-120 z" />
+            <text x="135" y="260" class="state-label">Maharashtra</text>
+
+            <path id="MP" class="state locked" d="M150,170 h120 v50 h-120 z" />
+            <text x="185" y="200" class="state-label">MP</text>
+
+            <path id="RajasthanTop" class="state locked" d="M70,90 h70 v30 h-70 z" />
+          </g>
+
+          <!-- Group South -->
+          <g aria-label="South">
+            <path id="Karnataka" class="state locked" d="M150,300 h90 v70 h-90 z" />
+            <text x="165" y="340" class="state-label">Karnataka</text>
+
+            <path id="TamilNadu" class="state locked" d="M250,340 h90 v60 h-90 z" />
+            <text x="265" y="375" class="state-label">Tamil Nadu</text>
+
+            <path id="Kerala" class="state locked" d="M140,340 h20 v60 h-20 z" />
+            <text x="135" y="410" class="state-label">Kerala</text>
+
+            <path id="AP" class="state locked" d="M260,290 h100 v40 h-100 z" />
+            <text x="285" y="315" class="state-label">Andhra</text>
+
+            <!-- Telangana (unlocked) -->
+            <path id="Telangana" class="state unlocked" d="M230,250 h70 v40 h-70 z">
+              <title>Telangana (Click to enter)</title>
+            </path>
+            <text x="238" y="275" class="state-label">Telangana</text>
+          </g>
+
+          <!-- Group East / North-East (simplified) -->
+          <g aria-label="East">
+            <path id="Odisha" class="state locked" d="M280,230 h80 v40 h-80 z" />
+            <text x="300" y="255" class="state-label">Odisha</text>
+
+            <path id="WB" class="state locked" d="M330,190 h60 v30 h-60 z" />
+            <text x="335" y="210" class="state-label">WB</text>
+
+            <path id="Bihar" class="state locked" d="M260,170 h70 v30 h-70 z" />
+            <text x="275" y="190" class="state-label">Bihar</text>
+
+            <path id="UP" class="state locked" d="M220,130 h120 v30 h-120 z" />
+            <text x="245" y="150" class="state-label">UP</text>
+
+            <path id="Assam" class="state locked" d="M330,140 h70 v20 h-70 z" />
+            <text x="340" y="155" class="state-label">Assam</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Telangana: Level Select -->
+    <section id="telanganaLevels" class="screen">
+      <h2>Telangana - Levels</h2>
+      <div class="level-progress">
+        <div class="level-progress-text">World Progress: <span id="levelProgressText">0/5</span></div>
+        <div class="level-progress-track"><div id="levelProgressBar" class="level-progress-bar"></div></div>
+      </div>
+      <div class="levels">
+        <button class="level-btn" data-level="1"><span class="lvl-title">Level 1: Trash Sorter</span><span class="lvl-status" aria-hidden="true"></span></button>
+        <button class="level-btn locked" data-level="2" disabled><span class="lvl-title">Level 2: Tree Planter</span><span class="lvl-status" aria-hidden="true"></span></button>
+        <button class="level-btn locked" data-level="3" disabled><span class="lvl-title">Level 3: Water Saver Quiz</span><span class="lvl-status" aria-hidden="true"></span></button>
+        <button class="level-btn locked" data-level="4" disabled><span class="lvl-title">Level 4: Energy Hero</span><span class="lvl-status" aria-hidden="true"></span></button>
+        <button class="level-btn locked" data-level="5" disabled><span class="lvl-title">Level 5: Wildlife Protector</span><span class="lvl-status" aria-hidden="true"></span></button>
+      </div>
+      <button class="btn" id="backToMap">Back to Map</button>
+    </section>
+
+    <!-- Level 1: Trash Sorter -->
+    <section id="level1" class="screen level-screen">
+      <div class="level-header">
+        <h2>Level 1: Trash Sorter</h2>
+        <button class="btn small" data-exit="telanganaLevels">Exit</button>
+      </div>
+      <p class="subtitle">Drag items into the correct bins: Plastic, Paper, Food</p>
+      <div class="trash-sorter">
+        <div class="items" id="trashItems"></div>
+        <div class="bins">
+          <div class="bin" data-type="plastic"><span>Plastic</span></div>
+          <div class="bin" data-type="paper"><span>Paper</span></div>
+          <div class="bin" data-type="food"><span>Food</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level 2: Tree Planter -->
+    <section id="level2" class="screen level-screen">
+      <div class="level-header">
+        <h2>Level 2: Tree Planter</h2>
+        <button class="btn small" data-exit="telanganaLevels">Exit</button>
+      </div>
+      <p class="subtitle">Click to plant trees. Grow 5 trees!</p>
+      <div class="tree-field" id="treeField"></div>
+    </section>
+
+    <!-- Level 3: Water Saver Quiz -->
+    <section id="level3" class="screen level-screen">
+      <div class="level-header">
+        <h2>Level 3: Water Saver Quiz</h2>
+        <button class="btn small" data-exit="telanganaLevels">Exit</button>
+      </div>
+      <div id="quiz"></div>
+    </section>
+
+    <!-- Level 4: Energy Hero -->
+    <section id="level4" class="screen level-screen">
+      <div class="level-header">
+        <h2>Level 4: Energy Hero</h2>
+        <button class="btn small" data-exit="telanganaLevels">Exit</button>
+      </div>
+      <p class="subtitle">Switch off all lights/appliances before time runs out!</p>
+      <div class="room" id="energyRoom"></div>
+      <div class="timer">Time: <span id="energyTimer">30</span>s</div>
+    </section>
+
+    <!-- Level 5: Wildlife Protector -->
+    <section id="level5" class="screen level-screen">
+      <div class="level-header">
+        <h2>Level 5: Wildlife Protector</h2>
+        <button class="btn small" data-exit="telanganaLevels">Exit</button>
+      </div>
+      <p class="subtitle">Drag animals to their correct habitats.</p>
+      <div class="wildlife">
+        <div class="animals" id="animals"></div>
+        <div class="habitats">
+          <div class="habitat" data-habitat="forest">Forest</div>
+          <div class="habitat" data-habitat="ocean">Ocean</div>
+          <div class="habitat" data-habitat="desert">Desert</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rewards -->
+    <section id="rewards" class="screen">
+      <h2>Rewards</h2>
+      <div class="badges badge-grid" id="badges"></div>
+      <button class="btn" data-nav="telanganaLevels">Back to Levels</button>
+    </section>
+
+    <!-- Eco Fact Toast -->
+    <div id="ecoFact" class="eco-fact" aria-live="polite"></div>
+  </main>
+
+  <script type="module">
+    // ===== Utilities =====
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
+
+    const screens = ["landing","intro","indiaMap","telanganaLevels","level1","level2","level3","level4","level5","rewards"];
+    const ecoPointsEl = $("#ecoPoints");
+    const progressBarEl = $("#progressBar");
+    const levelProgressBar = $("#levelProgressBar");
+    const levelProgressText = $("#levelProgressText");
+    const ecoFactEl = $("#ecoFact");
+
+    const MAX_LEVELS = 5;
+    const POINT_PER_ACTION = 10;
+
+    // --- Content ---
+    const ECO_FACTS = [
+      "Turning off one bulb can power your phone for hours!",
+      "Planting trees helps absorb CO₂ and cool cities.",
+      "Fixing a leaky tap can save up to 3000L/year.",
+      "Unplug chargers to reduce phantom energy use.",
+      "Segregating waste increases recycling efficiency.",
+      "Shorter showers save water and energy.",
+      "LED bulbs use up to 75% less energy than incandescents.",
+      "Composting food waste reduces methane in landfills."
+    ];
+
+    const QUIZ_QS = [
+      {q:"Best time to water plants to reduce evaporation?", a:["Midday","Evening/Morning","Anytime"], correct:1},
+      {q:"Most water-efficient way to wash hands?", a:["Keep tap running","Wet-hands→off→soap→on to rinse","Use bucket"], correct:1},
+      {q:"Which uses less water?", a:["Bucket bath","10-min shower"], correct:0}
+    ];
+
+    const ANIMALS = [
+      {name:"Camel", habitat:"desert"},
+      {name:"Tiger", habitat:"forest"},
+      {name:"Dolphin", habitat:"ocean"},
+      {name:"Elephant", habitat:"forest"},
+      {name:"Turtle", habitat:"ocean"},
+    ];
+
+    const DEVICES = ["Ceiling Light","Desk Lamp","Fan","TV","AC"];
+
+    // --- Persistence ---
+    const defaultState = {
+      unlockedStates:["Telangana"],
+      levels:{ Telangana:{ current:1, completed:[] } },
+      points:0,
+      badges:[],
+    };
+    let state = load() || defaultState; save();
+
+    function load(){ try { return JSON.parse(localStorage.getItem("ecoq-state")); } catch { return null; } }
+    function save(){ localStorage.setItem("ecoq-state", JSON.stringify(state)); }
+
+    // --- Navigation & Progress ---
+    function show(id){
+      screens.forEach(s => $("#"+s).classList.remove("visible"));
+      $("#"+id).classList.add("visible");
+    }
+    function award(points, fact=true){
+      state.points += points; save();
+      ecoPointsEl.textContent = state.points;
+      updateGlobalProgress();
+      if(fact) showFact(ECO_FACTS[Math.floor(Math.random()*ECO_FACTS.length)]);
+    }
+    function showFact(text){
+      ecoFactEl.textContent = text;
+      ecoFactEl.classList.add("show");
+      setTimeout(()=>ecoFactEl.classList.remove("show"), 2000);
+    }
+    function updateGlobalProgress(){
+      const maxPoints = 500; // simple global target (tweakable)
+      const pct = Math.min(100, (state.points/maxPoints)*100);
+      progressBarEl.style.width = pct + "%";
+    }
+    function updateLevelProgressUI(){
+      const done = state.levels.Telangana.completed.length;
+      levelProgressText.textContent = `${done}/${MAX_LEVELS}`;
+      levelProgressBar.style.width = (done/MAX_LEVELS)*100 + "%";
+      $$(".level-btn").forEach(btn=>{
+        const lv = Number(btn.dataset.level);
+        const isDone = state.levels.Telangana.completed.includes(lv);
+        if(lv === state.levels.Telangana.current){
+          btn.classList.remove("locked"); btn.disabled = false;
+          btn.querySelector(".lvl-status").textContent = isDone ? "✓ Completed" : "Available";
+        } else if(lv < state.levels.Telangana.current){
+          btn.classList.remove("locked"); btn.disabled = false;
+          btn.querySelector(".lvl-status").textContent = "✓ Completed";
+        } else {
+          btn.classList.add("locked"); btn.disabled = true;
+          btn.querySelector(".lvl-status").textContent = "Locked";
+        }
+      });
+    }
+    function completeLevel(n, badgeName){
+      if(!state.levels.Telangana.completed.includes(n)){
+        state.levels.Telangana.completed.push(n);
+        if(state.levels.Telangana.current < MAX_LEVELS) state.levels.Telangana.current++;
+        if(badgeName && !state.badges.includes(badgeName)) state.badges.push(badgeName);
+        save();
+      }
+      updateLevelProgressUI();
+      renderBadges();
+      show("telanganaLevels");
+    }
+
+    // Initial header values
+    ecoPointsEl.textContent = state.points;
+    updateGlobalProgress();
+
+    // --- Landing / Intro flow ---
+    $("#startGameBtn").addEventListener("click", ()=> show("intro"));
+    const video = $("#introVideo");
+    $("#playIntroBtn").addEventListener("click", ()=> { video.play(); });
+    $("#muteIntroBtn").addEventListener("click", (e)=>{
+      video.muted = !video.muted;
+      e.currentTarget.textContent = video.muted ? "Unmute" : "Mute";
+    });
+    $("#skipIntroBtn").addEventListener("click", ()=> { try{ video.pause(); }catch{} show("indiaMap"); });
+    video.addEventListener("ended", ()=> show("indiaMap"));
+
+    // --- SVG Map handlers ---
+    const indiaSvg = $("#india");
+    indiaSvg.addEventListener("click", (e)=>{
+      const el = e.target.closest(".state");
+      if(!el) return;
+      const stateName = el.id || el.getAttribute("data-name") || "State";
+      if(el.classList.contains("unlocked")){
+        show("telanganaLevels");
+        updateLevelProgressUI();
+      } else {
+        showFact(`${stateName} is locked for this prototype.`);
+      }
+    });
+
+    // --- Back to map ---
+    $("#backToMap").addEventListener("click", ()=> show("indiaMap"));
+
+    // --- Exit buttons (levels → level select) ---
+    $$(".level-screen .btn.small").forEach(btn=>{
+      btn.addEventListener("click", ()=> show(btn.dataset.exit));
+    });
+
+    // ===== Level 1: Trash Sorter =====
+    const trashItemsEl = $("#trashItems");
+    const bins = $$(".bin");
+    const ITEMS = [
+      {name:"Bottle", type:"plastic"},
+      {name:"Newspaper", type:"paper"},
+      {name:"Banana Peel", type:"food"},
+      {name:"Food Box", type:"plastic"},
+      {name:"Notebook", type:"paper"},
+      {name:"Apple Core", type:"food"},
+    ];
+    function renderTrashItems(){
+      trashItemsEl.innerHTML = "";
+      ITEMS.forEach((it,i)=>{
+        const d = document.createElement("div");
+        d.className="draggable"; d.textContent = it.name; d.draggable = true;
+        d.dataset.type = it.type; d.dataset.id = i;
+        d.addEventListener("dragstart", e=>{
+          e.dataTransfer.setData("text/plain", JSON.stringify({id:i,type:it.type}));
+        });
+        trashItemsEl.appendChild(d);
+      });
+    }
+    bins.forEach(bin=>{
+      bin.addEventListener("dragover", e=> { e.preventDefault(); bin.classList.add("accept"); });
+      bin.addEventListener("dragleave", ()=> bin.classList.remove("accept"));
+      bin.addEventListener("drop", e=>{
+        e.preventDefault(); bin.classList.remove("accept");
+        try{
+          const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+          if(data.type === bin.dataset.type){
+            const el = document.querySelector(`.draggable[data-id="${data.id}"]`);
+            if (el && el.parentElement) el.parentElement.removeChild(el);
+            award(POINT_PER_ACTION);
+            if(!trashItemsEl.children.length){
+              completeLevel(1, "Recycling Hero");
+            }
+          } else {
+            showFact("Try a different bin!");
+          }
+        } catch {}
+      });
+    });
+    renderTrashItems();
+    $$('[data-level="1"]').forEach(btn=>{
+      btn.addEventListener("click", ()=> show("level1"));
+    });
+
+    // ===== Level 2: Tree Planter =====
+    const field = $("#treeField");
+    let planted = 0;
+    function resetTrees(){ planted = 0; field.innerHTML = ""; }
+    field.addEventListener("click", (e)=>{
+      const rect = field.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const t = document.createElement("div");
+      t.className="tree";
+      t.style.left = (x-10) + "px"; t.style.top = (y-10) + "px";
+      field.appendChild(t); planted++;
+      award(POINT_PER_ACTION, true);
+      grow(t);
+      if(planted >= 5){ completeLevel(2, "Tree Guardian"); }
+    });
+    function grow(el){
+      let s=20, steps=20;
+      const step = ()=>{
+        s += 2; steps--;
+        el.style.width = s+"px"; el.style.height = s+"px";
+        el.style.borderRadius = (s/2)+"px";
+        if(steps>0) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+    $$('[data-level="2"]').forEach(btn=>{
+      btn.addEventListener("click", ()=> { resetTrees(); show("level2"); });
+    });
+
+    // ===== Level 3: Water Saver Quiz =====
+    const quizRoot = $("#quiz");
+    function renderQuiz(){
+      quizRoot.innerHTML = "";
+      QUIZ_QS.forEach((q,idx)=>{
+        const card = document.createElement("div");
+        card.className="quiz-card";
+        card.innerHTML = `<div class="q"><strong>${idx+1}.</strong> ${q.q}</div>` +
+          q.a.map((opt,i)=>`<label><input type="radio" name="q${idx}" value="${i}"> ${opt}</label>`).join("<br>");
+        quizRoot.appendChild(card);
+      });
+      const submit = document.createElement("button");
+      submit.className="btn"; submit.textContent = "Submit";
+      submit.addEventListener("click", ()=>{
+        let correctCount = 0;
+        QUIZ_QS.forEach((q,idx)=>{
+          const sel = quizRoot.querySelector(`input[name="q${idx}"]:checked`);
+          if(sel && Number(sel.value) === q.correct){ correctCount++; award(POINT_PER_ACTION,false); }
+        });
+        showFact(`You got ${correctCount}/${QUIZ_QS.length}!`);
+        if(correctCount === QUIZ_QS.length){
+          completeLevel(3, "Water Warrior");
+        }
+      });
+      quizRoot.appendChild(submit);
+    }
+    $$('[data-level="3"]').forEach(btn=>{
+      btn.addEventListener("click", ()=> { renderQuiz(); show("level3"); });
+    });
+
+    // ===== Level 4: Energy Hero =====
+    const room = $("#energyRoom");
+    const timerEl = $("#energyTimer");
+    let remaining = 30, timerId = null;
+    function renderRoom(){
+      room.innerHTML = "";
+      DEVICES.forEach((name)=>{
+        const d = document.createElement("div");
+        d.className = "device on"; d.textContent = name;
+        d.dataset.on = "1";
+        d.addEventListener("click", ()=>{
+          const on = d.dataset.on === "1";
+          if(on){ d.classList.remove("on"); d.dataset.on = "0"; award(POINT_PER_ACTION,false); }
+          else { d.classList.add("on"); d.dataset.on = "1"; }
+          checkEnergyWin();
+        });
+        room.appendChild(d);
+      });
+    }
+    function startTimer(){
+      remaining = 30; timerEl.textContent = remaining;
+      clearInterval(timerId);
+      timerId = setInterval(()=>{
+        remaining--; timerEl.textContent = remaining;
+        if(remaining<=0){
+          clearInterval(timerId);
+          showFact("Time up! Try again.");
+          renderRoom(); startTimer();
+        }
+      },1000);
+    }
+    function checkEnergyWin(){
+      const anyOn = $$(".device", room).some(d=>d.dataset.on==="1");
+      if(!anyOn){
+        clearInterval(timerId);
+        completeLevel(4, "Energy Saver");
+      }
+    }
+    $$('[data-level="4"]').forEach(btn=>{
+      btn.addEventListener("click", ()=> { renderRoom(); startTimer(); show("level4"); });
+    });
+
+    // ===== Level 5: Wildlife Protector =====
+    const animalsEl = $("#animals");
+    const habitatsEls = $$(".habitat");
+    function renderAnimals(){
+      animalsEl.innerHTML = "";
+      ANIMALS.forEach((a,i)=>{
+        const d = document.createElement("div");
+        d.className="animal"; d.textContent = a.name; d.draggable = true;
+        d.dataset.id = i; d.dataset.habitat = a.habitat;
+        d.addEventListener("dragstart", e=>{
+          e.dataTransfer.setData("text/plain", JSON.stringify({id:i,habitat:a.habitat,name:a.name}));
+        });
+        animalsEl.appendChild(d);
+      });
+    }
+    habitatsEls.forEach(h=>{
+      h.addEventListener("dragover", e=> { e.preventDefault(); h.classList.add("accept"); });
+      h.addEventListener("dragleave", ()=> h.classList.remove("accept"));
+      h.addEventListener("drop", e=>{
+        e.preventDefault(); h.classList.remove("accept");
+        try{
+          const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+          if(data.habitat === h.dataset.habitat){
+            const el = animalsEl.querySelector(`.animal[data-id="${data.id}"]`);
+            if(el && el.parentElement) el.parentElement.removeChild(el);
+            award(POINT_PER_ACTION);
+            if(!animalsEl.children.length){
+              completeLevel(5, "Wildlife Protector");
+            }
+          } else {
+            showFact(`${data.name} doesn’t live in the ${h.dataset.habitat}.`);
+          }
+        } catch {}
+      });
+    });
+    $$('[data-level="5"]').forEach(btn=>{
+      btn.addEventListener("click", ()=> { renderAnimals(); show("level5"); });
+    });
+
+    // ===== Rewards =====
+    const badgesRoot = $("#badges");
+    const BADGE_MAP = {
+      1:"Recycling Hero",
+      2:"Tree Guardian",
+      3:"Water Warrior",
+      4:"Energy Saver",
+      5:"Wildlife Protector"
+    };
+    function renderBadges(){
+      badgesRoot.innerHTML = "";
+      state.levels.Telangana.completed.forEach(lv=>{
+        const name = BADGE_MAP[lv];
+        if(name && !state.badges.includes(name)) state.badges.push(name);
+      });
+      state.badges.forEach(name=>{
+        const b = document.createElement("div");
+        b.className="badge"; b.textContent = name;
+        badgesRoot.appendChild(b);
+      });
+      save();
+    }
+    $('[data-nav="telanganaLevels"]').addEventListener("click", ()=> show("telanganaLevels"));
+
+    // QoL hotkey
+    document.addEventListener("keydown", (e)=>{ if(e.key==="Escape") ecoFactEl.classList.remove("show"); });
+
+    // Initial UI sync
+    updateLevelProgressUI();
+    renderBadges();
+  </script>
+</body>
+</html>
